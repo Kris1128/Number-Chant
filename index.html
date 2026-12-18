@@ -28,7 +28,7 @@
     z-index: 30;
   }
   .brand { font-size: 16px; margin: 0; color: #223; white-space: nowrap; }
-  .tabs { display: flex; gap: 8px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
   .tab {
     border: none;
     background: #eef2f8;
@@ -161,7 +161,7 @@
     transform: translate(-50%, -50%) scale(.92);
   }
 
-  /* 完成横幅（两个游戏共用） */
+  /* 完成横幅（共用） */
   .complete-banner {
     position: absolute;
     inset: 0;
@@ -343,6 +343,118 @@
   .answer-icon { font-size: 22px; }
   .draw-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 
+  /* ===== 游戏三：童谣 Bingo ===== */
+  .bingo-game {
+    position: relative;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    overflow: hidden;
+    background: linear-gradient(160deg, #fff7e8, #eef7ff);
+  }
+  .bingo-side {
+    background: #fff;
+    border-right: 2px solid #e6ebf2;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .bingo-current {
+    background: #f8fbff;
+    border: 2px dashed #cfdcee;
+    border-radius: 14px;
+    padding: 12px;
+    min-height: 104px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    color: #5a6b80;
+    font-size: 13px;
+    line-height: 1.45;
+    transition: all .25s;
+  }
+  .bingo-current.revealed {
+    border-style: solid;
+    border-color: #7cc576;
+    background: #f3fff1;
+    color: #2d5a2d;
+    font-weight: 700;
+  }
+  .bingo-current .big-icon { font-size: 30px; line-height: 1; }
+  .bingo-side-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bingo-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 18px;
+    overflow: auto;
+  }
+  .bingo-card {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: min(58vh, 460px, 86vw);
+    background: #fff;
+    border-radius: 22px;
+    padding: 12px;
+    box-shadow: 0 14px 36px rgba(60,90,140,.16);
+    border: 3px solid #dfe9f7;
+  }
+  .bingo-cell {
+    aspect-ratio: 1;
+    border: 2px solid #e3ecf8;
+    border-radius: 14px;
+    background: #fbfdff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    transition: all .18s ease;
+    padding: 4px;
+    position: relative;
+    font-family: inherit;
+  }
+  .bingo-cell:hover:not(.marked) {
+    transform: translateY(-2px);
+    border-color: #9fc4ef;
+    box-shadow: 0 4px 10px rgba(80,130,200,.12);
+  }
+  .bingo-cell .cell-icon { font-size: clamp(26px, 5vw, 44px); line-height: 1; }
+  .bingo-cell .cell-num { font-size: 12px; font-weight: 700; color: #8aa0b8; }
+  .bingo-cell.marked {
+    background: #fff3d6;
+    border-color: #e2b74a;
+    box-shadow: inset 0 0 0 3px rgba(226,183,74,.18);
+    cursor: default;
+  }
+  .bingo-cell.marked::after {
+    content: '✓';
+    position: absolute;
+    top: 4px; right: 6px;
+    color: #c99a1e;
+    font-size: 16px;
+    font-weight: 900;
+  }
+  .bingo-cell.shake { animation: shake .35s; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+  .bingo-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
   /* 移动端适配 */
   @media (max-width: 760px) {
     .topbar { height: 50px; padding: 0 10px; gap: 8px; }
@@ -364,6 +476,12 @@
     .card-label { font-size: 12px; }
     .answer-bar { font-size: 12px; padding: 8px 12px; }
     .primary-btn { font-size: 14px; padding: 10px 16px; }
+
+    .bingo-game { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .bingo-side { border-right: none; border-bottom: 2px solid #e6ebf2; padding: 10px 14px; }
+    .bingo-card { width: min(80vw, 320px); gap: 6px; padding: 8px; }
+    .bingo-cell .cell-icon { font-size: 30px; }
+    .bingo-current { min-height: 72px; padding: 10px; font-size: 12px; }
   }
 </style>
 </head>
@@ -374,6 +492,7 @@
   <nav class="tabs">
     <button class="tab active" data-view="find">🎯 场景找物</button>
     <button class="tab" data-view="draw">🎲 抽数字表演</button>
+    <button class="tab" data-view="bingo">🎯 童谣 Bingo</button>
   </nav>
 </header>
 
@@ -442,6 +561,44 @@
   </div>
 </main>
 
+<!-- ===== 游戏三：童谣 Bingo ===== -->
+<main class="view" id="view-bingo">
+  <div class="bingo-game">
+    <aside class="bingo-side">
+      <div class="side-header">
+        <h2>童谣 Bingo</h2>
+        <span class="remain-pill">已叫 <b id="bingoCalledCount">0</b> / 9</span>
+      </div>
+
+      <div class="bingo-current" id="bingoCurrent">
+        <div class="big-icon" id="bingoCurrentIcon">🔊</div>
+        <div id="bingoCurrentText">点击“抽一句”，听句子找到图卡并点击标记。</div>
+      </div>
+
+      <div class="bingo-side-actions">
+        <button class="ghost-btn full" id="bingoReplayBtn" disabled>🔁 再听一次</button>
+        <button class="ghost-btn full" id="bingoToggleSentenceBtn">👀 显示句子</button>
+        <button class="ghost-btn full" id="bingoResetBtn">🔄 循环重开</button>
+      </div>
+    </aside>
+
+    <div class="bingo-stage">
+      <div class="bingo-card" id="bingoCard"></div>
+      <div class="bingo-actions">
+        <button class="primary-btn" id="bingoDrawBtn">抽一句</button>
+      </div>
+
+      <div class="complete-banner" id="bingoComplete">
+        <div class="complete-card">
+          <h2>🎉 Bingo！</h2>
+          <p>连成一线，太棒了！</p>
+          <button id="bingoAgainBtn">🔄 再来一局</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
 <script>
   // 原童谣 10 句，不拓展
   const items = [
@@ -465,6 +622,15 @@
     utterance.lang = 'en-US';
     utterance.rate = 0.85;
     window.speechSynthesis.speak(utterance);
+  }
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
   }
 
   /* ========== 标签切换 ========== */
@@ -587,15 +753,6 @@
   let currentNum = null;
   let completeTimer = null;
 
-  function shuffle(arr) {
-    const a = arr.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
-  }
-
   function renderDrawnList() {
     drawnList.innerHTML = '';
     for (let n = 1; n <= 10; n++) {
@@ -637,7 +794,7 @@
 
     cardNumber.textContent = num;
     cardNumber.classList.remove('pop');
-    void cardNumber.offsetWidth; // 触发重排以重播动画
+    void cardNumber.offsetWidth;
     cardNumber.classList.add('pop');
     cardLabel.textContent = 'Number ' + numberWords[num];
 
@@ -672,8 +829,161 @@
   drawResetBtn.addEventListener('click', resetDrawGame);
   drawAgainBtn.addEventListener('click', resetDrawGame);
 
-  // 初始化抽数字游戏
+  /* ========== 游戏三：童谣 Bingo ========== */
+  const bingoCardEl = document.getElementById('bingoCard');
+  const bingoDrawBtn = document.getElementById('bingoDrawBtn');
+  const bingoReplayBtn = document.getElementById('bingoReplayBtn');
+  const bingoToggleSentenceBtn = document.getElementById('bingoToggleSentenceBtn');
+  const bingoResetBtn = document.getElementById('bingoResetBtn');
+  const bingoAgainBtn = document.getElementById('bingoAgainBtn');
+  const bingoCurrent = document.getElementById('bingoCurrent');
+  const bingoCurrentIcon = document.getElementById('bingoCurrentIcon');
+  const bingoCurrentText = document.getElementById('bingoCurrentText');
+  const bingoCalledCount = document.getElementById('bingoCalledCount');
+  const bingoComplete = document.getElementById('bingoComplete');
+
+  let bingoItems = [];
+  let bingoPool = [];
+  let bingoCalled = new Set();
+  let bingoMarked = new Set();
+  let bingoCurrentId = null;
+  let bingoShowSentence = false;
+  let bingoFinished = false;
+
+  const bingoLines = [
+    [0, 1, 2], [3, 4, 5], [6, 7, 8],
+    [0, 3, 6], [1, 4, 7], [2, 5, 8],
+    [0, 4, 8], [2, 4, 6]
+  ];
+
+  function renderBingoCard() {
+    bingoCardEl.innerHTML = '';
+    bingoItems.forEach((item, idx) => {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'bingo-cell';
+      cell.dataset.id = item.id;
+      cell.dataset.index = idx;
+      cell.innerHTML = `
+        <span class="cell-icon">${item.icon}</span>
+        <span class="cell-num">${item.id}</span>
+      `;
+      cell.addEventListener('click', () => markBingoCell(item.id, cell));
+      bingoCardEl.appendChild(cell);
+    });
+  }
+
+  function resetBingoGame() {
+    bingoFinished = false;
+    bingoShowSentence = false;
+    bingoToggleSentenceBtn.textContent = '👀 显示句子';
+    bingoCalled = new Set();
+    bingoMarked = new Set();
+    bingoCurrentId = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    // 从 10 个原物体中随机取 9 个组成 3×3 卡
+    bingoItems = shuffle(items).slice(0, 9);
+    bingoPool = shuffle(bingoItems.map(i => i.id));
+
+    bingoCalledCount.textContent = '0';
+    bingoDrawBtn.disabled = false;
+    bingoReplayBtn.disabled = true;
+    bingoComplete.classList.remove('show');
+    bingoCurrent.classList.remove('revealed');
+    bingoCurrentIcon.textContent = '🔊';
+    bingoCurrentText.textContent = '点击“抽一句”，听句子找到图卡并点击标记。';
+    renderBingoCard();
+  }
+
+  function updateBingoCurrentText() {
+    if (bingoCurrentId === null) return;
+    const item = items.find(i => i.id === bingoCurrentId);
+    bingoCurrentIcon.textContent = item.icon;
+    if (bingoShowSentence) {
+      bingoCurrentText.textContent = item.sentence;
+      bingoCurrent.classList.add('revealed');
+    } else {
+      bingoCurrentText.textContent = '🔊 听句子，找到对应的图卡并点击标记。';
+      bingoCurrent.classList.remove('revealed');
+    }
+  }
+
+  function drawBingo() {
+    if (bingoFinished) return;
+    if (bingoPool.length === 0) {
+      bingoCurrentIcon.textContent = '✅';
+      bingoCurrentText.textContent = '所有句子都叫过啦！继续点击已叫过的图卡完成 Bingo。';
+      bingoDrawBtn.disabled = true;
+      return;
+    }
+
+    const id = bingoPool.pop();
+    bingoCalled.add(id);
+    bingoCurrentId = id;
+    bingoCalledCount.textContent = bingoCalled.size;
+
+    const item = items.find(i => i.id === id);
+    bingoCurrentIcon.textContent = item.icon;
+    updateBingoCurrentText();
+    speak(item.sentence);
+    bingoReplayBtn.disabled = false;
+
+    if (bingoPool.length === 0) {
+      bingoDrawBtn.disabled = true;
+    }
+  }
+
+  function markBingoCell(id, cell) {
+    if (bingoFinished || bingoMarked.has(id)) return;
+
+    if (!bingoCalled.has(id)) {
+      cell.classList.remove('shake');
+      void cell.offsetWidth;
+      cell.classList.add('shake');
+      bingoCurrentIcon.textContent = '🤔';
+      bingoCurrentText.textContent = '这句还没叫到哦，再听一听～';
+      bingoCurrent.classList.remove('revealed');
+      return;
+    }
+
+    bingoMarked.add(id);
+    cell.classList.add('marked');
+
+    const markedIndexes = new Set();
+    bingoItems.forEach((item, idx) => {
+      if (bingoMarked.has(item.id)) markedIndexes.add(idx);
+    });
+
+    const isBingo = bingoLines.some(line => line.every(idx => markedIndexes.has(idx)));
+    if (isBingo) {
+      bingoFinished = true;
+      bingoComplete.classList.add('show');
+      speak('Bingo!');
+    }
+  }
+
+  function replayBingo() {
+    if (bingoCurrentId === null) return;
+    const item = items.find(i => i.id === bingoCurrentId);
+    speak(item.sentence);
+  }
+
+  function toggleBingoSentence() {
+    bingoShowSentence = !bingoShowSentence;
+    bingoToggleSentenceBtn.textContent = bingoShowSentence ? '🙈 隐藏句子' : '👀 显示句子';
+    updateBingoCurrentText();
+  }
+
+  bingoDrawBtn.addEventListener('click', drawBingo);
+  bingoReplayBtn.addEventListener('click', replayBingo);
+  bingoToggleSentenceBtn.addEventListener('click', toggleBingoSentence);
+  bingoResetBtn.addEventListener('click', resetBingoGame);
+  bingoAgainBtn.addEventListener('click', resetBingoGame);
+
+  /* 初始化 */
   resetDrawGame();
+  resetBingoGame();
 </script>
 
 </body>

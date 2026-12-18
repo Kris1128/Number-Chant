@@ -3,30 +3,62 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Number Chant 1–10 场景找物</title>
+<title>Number Chant 1–10</title>
 <style>
   * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
   body {
-    margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
     background: #f6f8fb;
-  }
-
-  .game {
-    display: grid;
-    grid-template-columns: 42% 58%;
-    height: 100vh;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }
 
-  /* 左侧收集区 */
+  /* 顶部标签栏 */
+  .topbar {
+    flex: 0 0 auto;
+    height: 54px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px;
+    background: #fff;
+    border-bottom: 2px solid #e6ebf2;
+    z-index: 30;
+  }
+  .brand { font-size: 16px; margin: 0; color: #223; white-space: nowrap; }
+  .tabs { display: flex; gap: 8px; }
+  .tab {
+    border: none;
+    background: #eef2f8;
+    color: #456;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all .2s;
+  }
+  .tab:hover { background: #dfe8f5; }
+  .tab.active { background: #7cc576; color: #fff; }
+
+  .view { flex: 1 1 auto; min-height: 0; display: none; }
+  .view.active { display: block; }
+
+  /* ===== 游戏一：场景找物 ===== */
+  .game {
+    display: grid;
+    grid-template-columns: 42% 58%;
+    height: 100%;
+    overflow: hidden;
+  }
   .left-panel {
     background: #fff;
     border-right: 2px solid #e6ebf2;
     padding: 14px 12px;
     overflow-y: auto;
   }
-
   .left-header {
     display: flex;
     align-items: center;
@@ -34,13 +66,7 @@
     gap: 8px;
     margin-bottom: 10px;
   }
-
-  .left-header h1 {
-    font-size: 18px;
-    margin: 0;
-    color: #223;
-  }
-
+  .left-header h1 { font-size: 18px; margin: 0; color: #223; }
   .progress {
     font-size: 13px;
     color: #4a6fa5;
@@ -49,7 +75,6 @@
     border-radius: 999px;
     white-space: nowrap;
   }
-
   .reset-btn {
     border: none;
     background: #f0f3f8;
@@ -61,12 +86,7 @@
   }
   .reset-btn:hover { background: #e2e8f2; }
 
-  .slots {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
+  .slots { display: flex; flex-direction: column; gap: 6px; }
   .slot {
     display: flex;
     align-items: center;
@@ -78,17 +98,14 @@
     background: #fbfdff;
     transition: all .25s ease;
   }
-
   .slot.filled {
     border-style: solid;
     border-color: #7cc576;
     background: #f3fff1;
     box-shadow: 0 2px 8px rgba(124, 197, 118, .18);
   }
-
   .slot .num {
-    width: 26px;
-    height: 26px;
+    width: 26px; height: 26px;
     border-radius: 50%;
     background: #e8eef7;
     color: #365;
@@ -98,32 +115,11 @@
     place-items: center;
     flex: 0 0 auto;
   }
+  .slot.filled .num { background: #7cc576; color: #fff; }
+  .slot .icon { width: 34px; text-align: center; font-size: 24px; flex: 0 0 auto; }
+  .slot .sentence { flex: 1; font-size: 13px; line-height: 1.35; color: #334; word-break: break-word; }
+  .slot:not(.filled) .sentence { color: #a8b3c2; }
 
-  .slot.filled .num {
-    background: #7cc576;
-    color: #fff;
-  }
-
-  .slot .icon {
-    width: 34px;
-    text-align: center;
-    font-size: 24px;
-    flex: 0 0 auto;
-  }
-
-  .slot .sentence {
-    flex: 1;
-    font-size: 13px;
-    line-height: 1.35;
-    color: #334;
-    word-break: break-word;
-  }
-
-  .slot:not(.filled) .sentence {
-    color: #a8b3c2;
-  }
-
-  /* 右侧场景区 */
   .scene {
     position: relative;
     overflow: hidden;
@@ -131,11 +127,9 @@
       radial-gradient(circle at 20% 15%, rgba(255,255,255,.9) 0 8%, transparent 9%),
       linear-gradient(#cfefff 0%, #eaf7d8 55%, #b8e0a0 100%);
   }
-
   .scene-hint {
     position: absolute;
-    top: 12px;
-    left: 50%;
+    top: 12px; left: 50%;
     transform: translateX(-50%);
     z-index: 5;
     background: rgba(255,255,255,.82);
@@ -147,7 +141,6 @@
     pointer-events: none;
     white-space: nowrap;
   }
-
   .scene-item {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -160,11 +153,7 @@
     z-index: 2;
     padding: 6px;
   }
-
-  .scene-item:hover {
-    transform: translate(-50%, -50%) scale(1.12);
-  }
-
+  .scene-item:hover { transform: translate(-50%, -50%) scale(1.12); }
   .scene-item.found {
     opacity: .22;
     filter: grayscale(1);
@@ -172,7 +161,7 @@
     transform: translate(-50%, -50%) scale(.92);
   }
 
-  /* 完成横幅 */
+  /* 完成横幅（两个游戏共用） */
   .complete-banner {
     position: absolute;
     inset: 0;
@@ -183,11 +172,7 @@
     background: rgba(255,255,255,.72);
     backdrop-filter: blur(3px);
   }
-
-  .complete-banner.show {
-    display: flex;
-  }
-
+  .complete-banner.show { display: flex; }
   .complete-card {
     background: #fff;
     border-radius: 20px;
@@ -196,19 +181,8 @@
     box-shadow: 0 10px 30px rgba(0,0,0,.16);
     max-width: 88%;
   }
-
-  .complete-card h2 {
-    margin: 0 0 8px;
-    font-size: 20px;
-    color: #2d5a2d;
-  }
-
-  .complete-card p {
-    margin: 0 0 14px;
-    color: #556;
-    font-size: 13px;
-  }
-
+  .complete-card h2 { margin: 0 0 8px; font-size: 20px; color: #2d5a2d; }
+  .complete-card p { margin: 0 0 14px; color: #556; font-size: 13px; }
   .complete-card button {
     border: none;
     border-radius: 10px;
@@ -219,58 +193,257 @@
     cursor: pointer;
     margin: 0 4px;
   }
+  .complete-card button.secondary { background: #e8eef7; color: #334; }
 
-  .complete-card button.secondary {
-    background: #e8eef7;
-    color: #334;
+  /* ===== 游戏二：抽数字表演 ===== */
+  .draw-game {
+    position: relative;
+    height: 100%;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    overflow: hidden;
+    background: linear-gradient(160deg, #eef7ff, #f7fff0);
   }
+  .draw-side {
+    background: #fff;
+    border-right: 2px solid #e6ebf2;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .side-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .side-header h2 { font-size: 15px; margin: 0; color: #223; }
+  .remain-pill {
+    font-size: 12px;
+    color: #4a6fa5;
+    background: #eef5ff;
+    padding: 4px 8px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .drawn-list {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .drawn-chip {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    background: #f0f3f8;
+    color: #b6c0cd;
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 18px;
+    transition: all .25s ease;
+  }
+  .drawn-chip.hit {
+    background: #fff3d6;
+    color: #b8860b;
+    box-shadow: 0 3px 10px rgba(184,134,11,.28);
+    transform: scale(1.04);
+  }
+  .ghost-btn {
+    border: none;
+    background: #eef2f8;
+    color: #334;
+    padding: 9px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all .2s;
+  }
+  .ghost-btn:hover:not(:disabled) { background: #dfe8f5; }
+  .ghost-btn:disabled { opacity: .45; cursor: not-allowed; }
+  .ghost-btn.full { width: 100%; }
+  .primary-btn {
+    border: none;
+    background: #7cc576;
+    color: #fff;
+    padding: 11px 20px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(124,197,118,.35);
+    transition: all .2s;
+  }
+  .primary-btn:hover:not(:disabled) { background: #6db566; transform: translateY(-1px); }
+  .primary-btn:disabled { opacity: .5; cursor: not-allowed; }
 
+  .draw-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 24px;
+    text-align: center;
+    overflow: hidden;
+  }
+  .draw-card {
+    width: min(42vw, 240px);
+    aspect-ratio: 3/4;
+    background: #fff;
+    border: 3px solid #dfe9f7;
+    border-radius: 24px;
+    box-shadow: 0 16px 40px rgba(40,80,140,.18);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 16px;
+  }
+  .card-number {
+    font-size: clamp(72px, 14vw, 140px);
+    font-weight: 800;
+    line-height: 1;
+    color: #2f6fb2;
+  }
+  .card-number.pop { animation: pop .45s ease; }
+  @keyframes pop {
+    0% { transform: scale(.5) rotate(-10deg); opacity: 0; }
+    60% { transform: scale(1.1) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .card-label { font-size: 14px; color: #7a8aa0; font-weight: 600; min-height: 20px; }
+  .answer-bar {
+    max-width: 90%;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 14px;
+    background: #fff;
+    border: 2px dashed #cfdcee;
+    color: #7a8aa0;
+    font-size: 14px;
+    transition: all .25s;
+  }
+  .answer-bar.revealed {
+    border-style: solid;
+    border-color: #7cc576;
+    background: #f3fff1;
+    color: #2d5a2d;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(124,197,118,.22);
+  }
+  .answer-icon { font-size: 22px; }
+  .draw-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+  /* 移动端适配 */
   @media (max-width: 760px) {
-    .game {
-      grid-template-columns: 1fr;
-      grid-template-rows: 46% 54%;
-      height: 100vh;
-    }
-    .left-panel {
-      border-right: none;
-      border-bottom: 2px solid #e6ebf2;
-    }
+    .topbar { height: 50px; padding: 0 10px; gap: 8px; }
+    .brand { font-size: 14px; }
+    .tab { padding: 6px 10px; font-size: 12px; }
+
+    .game { grid-template-columns: 1fr; grid-template-rows: 46% 54%; height: 100%; }
+    .left-panel { border-right: none; border-bottom: 2px solid #e6ebf2; }
     .slot { min-height: 46px; }
     .slot .sentence { font-size: 12px; }
     .scene-hint { font-size: 12px; }
+
+    .draw-game { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .draw-side { border-right: none; border-bottom: 2px solid #e6ebf2; padding: 10px 14px; }
+    .drawn-list { grid-template-columns: repeat(10, 1fr); gap: 4px; }
+    .drawn-chip { font-size: 12px; border-radius: 8px; }
+    .draw-card { width: min(54vw, 190px); }
+    .card-number { font-size: 64px; }
+    .card-label { font-size: 12px; }
+    .answer-bar { font-size: 12px; padding: 8px 12px; }
+    .primary-btn { font-size: 14px; padding: 10px 16px; }
   }
 </style>
 </head>
 <body>
 
-<div class="game">
-  <!-- 左侧：收集区 / 最终童谣 -->
-  <section class="left-panel">
-    <div class="left-header">
-      <h1>Number Chant 1–10</h1>
-      <div class="progress" id="progress">已找到 0 / 10</div>
-      <button class="reset-btn" id="resetBtn">重新开始</button>
-    </div>
-    <div class="slots" id="slots"></div>
-  </section>
+<header class="topbar">
+  <h1 class="brand">🎵 Number Chant 1–10</h1>
+  <nav class="tabs">
+    <button class="tab active" data-view="find">🎯 场景找物</button>
+    <button class="tab" data-view="draw">🎲 抽数字表演</button>
+  </nav>
+</header>
 
-  <!-- 右侧：场景找物 -->
-  <section class="scene" id="scene">
-    <div class="scene-hint">点击场景中的物体，找到后句子会出现在左边</div>
+<!-- ===== 游戏一：场景找物 ===== -->
+<main class="view active" id="view-find">
+  <div class="game">
+    <section class="left-panel">
+      <div class="left-header">
+        <h1>Number Chant 1–10</h1>
+        <div class="progress" id="progress">已找到 0 / 10</div>
+        <button class="reset-btn" id="resetBtn">重新开始</button>
+      </div>
+      <div class="slots" id="slots"></div>
+    </section>
 
-    <div class="complete-banner" id="completeBanner">
-      <div class="complete-card">
-        <h2>🎉 童谣组建完成！</h2>
-        <p>10 个物体都找到了，左边已经排成完整童谣。</p>
-        <button id="playAllBtn">朗读完整童谣</button>
-        <button class="secondary" id="playAgainBtn">再玩一次</button>
+    <section class="scene" id="scene">
+      <div class="scene-hint">点击场景中的物体，找到后句子会出现在左边</div>
+      <div class="complete-banner" id="completeBanner">
+        <div class="complete-card">
+          <h2>🎉 童谣组建完成！</h2>
+          <p>10 个物体都找到了，左边已经排成完整童谣。</p>
+          <button id="playAllBtn">朗读完整童谣</button>
+          <button class="secondary" id="playAgainBtn">再玩一次</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ===== 游戏二：抽数字表演 ===== -->
+<main class="view" id="view-draw">
+  <div class="draw-game">
+    <aside class="draw-side">
+      <div class="side-header">
+        <h2>已抽数字</h2>
+        <span class="remain-pill">剩余 <b id="remainCount">10</b> 抽</span>
+      </div>
+      <div class="drawn-list" id="drawnList"></div>
+      <button class="ghost-btn full" id="drawResetBtn">🔄 循环重开</button>
+    </aside>
+
+    <div class="draw-stage">
+      <div class="draw-card" id="drawCard">
+        <div class="card-number" id="cardNumber">?</div>
+        <div class="card-label" id="cardLabel">点击下方按钮抽取数字</div>
+      </div>
+
+      <div class="answer-bar" id="answerBar">
+        <span class="answer-icon" id="answerIcon">🎵</span>
+        <span class="answer-text" id="answerText">抽到数字后，请说出并表演对应的童谣</span>
+      </div>
+
+      <div class="draw-actions">
+        <button class="primary-btn" id="drawBtn">抽一个数字</button>
+        <button class="ghost-btn" id="revealBtn" disabled>看答案</button>
       </div>
     </div>
-  </section>
-</div>
+
+    <div class="complete-banner" id="drawComplete">
+      <div class="complete-card">
+        <h2>🎉 10 个数字全部抽完！</h2>
+        <p>每个数字都表演过了，点下面按钮可以重新开始。</p>
+        <button id="drawAgainBtn">🔄 循环重开</button>
+      </div>
+    </div>
+  </div>
+</main>
 
 <script>
-  // 只使用原童谣的 10 句与 10 个意象，不拓展
+  // 原童谣 10 句，不拓展
   const items = [
     { id: 1,  icon: '☀️', label: 'sun',   sentence: 'Number one, look at the sun.',       x: 12, y: 18 },
     { id: 2,  icon: '👟', label: 'shoe',  sentence: 'Number two, this is my shoe.',        x: 24, y: 68 },
@@ -283,7 +456,30 @@
     { id: 9,  icon: '➖', label: 'line',  sentence: 'Number nine, draw a line.',           x: 48, y: 82 },
     { id: 10, icon: '🐔', label: 'hen',   sentence: 'Number ten, stop my hen.',            x: 88, y: 42 }
   ];
+  const numberWords = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 
+  function speak(text) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.85;
+    window.speechSynthesis.speak(utterance);
+  }
+
+  /* ========== 标签切换 ========== */
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const view = document.getElementById('view-' + tab.dataset.view);
+      if (view) view.classList.add('active');
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+  });
+
+  /* ========== 游戏一：场景找物 ========== */
   const slotsEl = document.getElementById('slots');
   const sceneEl = document.getElementById('scene');
   const progressEl = document.getElementById('progress');
@@ -291,10 +487,8 @@
   const resetBtn = document.getElementById('resetBtn');
   const playAllBtn = document.getElementById('playAllBtn');
   const playAgainBtn = document.getElementById('playAgainBtn');
-
   const found = new Set();
 
-  // 初始化左侧 10 个固定槽位
   items.forEach(item => {
     const slot = document.createElement('div');
     slot.className = 'slot';
@@ -305,10 +499,7 @@
       <div class="sentence">待发现</div>
     `;
     slotsEl.appendChild(slot);
-  });
 
-  // 初始化右侧场景物体
-  items.forEach(item => {
     const btn = document.createElement('button');
     btn.className = 'scene-item';
     btn.type = 'button';
@@ -323,43 +514,27 @@
 
   function findItem(id) {
     if (found.has(id)) return;
-
     found.add(id);
     const item = items.find(i => i.id === id);
 
-    // 左侧槽位填入图标和原句
     const slot = slotsEl.querySelector(`.slot[data-id="${id}"]`);
     slot.classList.add('filled');
     slot.querySelector('.icon').textContent = item.icon;
     slot.querySelector('.sentence').textContent = item.sentence;
 
-    // 场景中物体变灰
     const sceneBtn = sceneEl.querySelector(`.scene-item[data-id="${id}"]`);
     sceneBtn.classList.add('found');
     sceneBtn.disabled = true;
 
-    // 朗读该句
     speak(item.sentence);
-
-    // 更新进度
     progressEl.textContent = `已找到 ${found.size} / 10`;
 
-    // 全部找完
     if (found.size === items.length) {
       setTimeout(() => {
         completeBanner.classList.add('show');
         speakAll();
       }, 700);
     }
-  }
-
-  function speak(text) {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.85;
-    window.speechSynthesis.speak(utterance);
   }
 
   function speakAll() {
@@ -372,28 +547,133 @@
     window.speechSynthesis.speak(utterance);
   }
 
-  function resetGame() {
+  function resetFindGame() {
     found.clear();
-    window.speechSynthesis && window.speechSynthesis.cancel();
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
 
     slotsEl.querySelectorAll('.slot').forEach(slot => {
       slot.classList.remove('filled');
       slot.querySelector('.icon').textContent = '?';
       slot.querySelector('.sentence').textContent = '待发现';
     });
-
     sceneEl.querySelectorAll('.scene-item').forEach(btn => {
       btn.classList.remove('found');
       btn.disabled = false;
     });
-
     completeBanner.classList.remove('show');
     progressEl.textContent = '已找到 0 / 10';
   }
 
-  resetBtn.addEventListener('click', resetGame);
-  playAgainBtn.addEventListener('click', resetGame);
+  resetBtn.addEventListener('click', resetFindGame);
+  playAgainBtn.addEventListener('click', resetFindGame);
   playAllBtn.addEventListener('click', speakAll);
+
+  /* ========== 游戏二：抽数字表演 ========== */
+  const drawBtn = document.getElementById('drawBtn');
+  const revealBtn = document.getElementById('revealBtn');
+  const drawResetBtn = document.getElementById('drawResetBtn');
+  const drawAgainBtn = document.getElementById('drawAgainBtn');
+  const cardNumber = document.getElementById('cardNumber');
+  const cardLabel = document.getElementById('cardLabel');
+  const answerBar = document.getElementById('answerBar');
+  const answerIcon = document.getElementById('answerIcon');
+  const answerText = document.getElementById('answerText');
+  const drawnList = document.getElementById('drawnList');
+  const remainCount = document.getElementById('remainCount');
+  const drawComplete = document.getElementById('drawComplete');
+
+  let drawPool = [];
+  let drawnNumbers = [];
+  let currentNum = null;
+  let completeTimer = null;
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function renderDrawnList() {
+    drawnList.innerHTML = '';
+    for (let n = 1; n <= 10; n++) {
+      const chip = document.createElement('div');
+      chip.className = 'drawn-chip' + (drawnNumbers.includes(n) ? ' hit' : '');
+      chip.textContent = n;
+      drawnList.appendChild(chip);
+    }
+  }
+
+  function resetDrawGame() {
+    clearTimeout(completeTimer);
+    drawPool = shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    drawnNumbers = [];
+    currentNum = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    cardNumber.textContent = '?';
+    cardNumber.classList.remove('pop');
+    cardLabel.textContent = '点击下方按钮抽取数字';
+    answerIcon.textContent = '🎵';
+    answerText.textContent = '抽到数字后，请说出并表演对应的童谣';
+    answerBar.classList.remove('revealed');
+    revealBtn.disabled = true;
+    revealBtn.textContent = '看答案';
+    drawBtn.disabled = false;
+    drawComplete.classList.remove('show');
+    remainCount.textContent = '10';
+    renderDrawnList();
+  }
+
+  function drawNumber() {
+    if (drawPool.length === 0 || drawBtn.disabled) return;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+
+    const num = drawPool.pop();
+    drawnNumbers.push(num);
+    currentNum = num;
+
+    cardNumber.textContent = num;
+    cardNumber.classList.remove('pop');
+    void cardNumber.offsetWidth; // 触发重排以重播动画
+    cardNumber.classList.add('pop');
+    cardLabel.textContent = 'Number ' + numberWords[num];
+
+    answerIcon.textContent = '🎵';
+    answerText.textContent = '轮到你了！请说出并表演对应的童谣 👏';
+    answerBar.classList.remove('revealed');
+    revealBtn.disabled = false;
+    revealBtn.textContent = '看答案';
+
+    renderDrawnList();
+    remainCount.textContent = drawPool.length;
+
+    if (drawPool.length === 0) {
+      drawBtn.disabled = true;
+      completeTimer = setTimeout(() => drawComplete.classList.add('show'), 700);
+    }
+  }
+
+  function revealAnswer() {
+    if (currentNum === null) return;
+    const item = items.find(i => i.id === currentNum);
+    answerIcon.textContent = item.icon;
+    answerText.textContent = item.sentence;
+    answerBar.classList.add('revealed');
+    revealBtn.disabled = true;
+    revealBtn.textContent = '已显示答案';
+    speak(item.sentence);
+  }
+
+  drawBtn.addEventListener('click', drawNumber);
+  revealBtn.addEventListener('click', revealAnswer);
+  drawResetBtn.addEventListener('click', resetDrawGame);
+  drawAgainBtn.addEventListener('click', resetDrawGame);
+
+  // 初始化抽数字游戏
+  resetDrawGame();
 </script>
 
 </body>
